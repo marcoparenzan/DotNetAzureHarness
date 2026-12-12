@@ -1,4 +1,5 @@
 using DotNetAzureHarness.RestCore.Arm;
+using DotNetAzureHarness.RestCore.Auth;
 
 namespace DotNetAzureHarness.Operations;
 
@@ -88,10 +89,13 @@ public sealed record HarnessOperation
 }
 
 /// <summary>What a running operation receives.</summary>
-public sealed class OperationContext(ArmClient arm, string subscriptionId, IReadOnlyDictionary<string, string> values, Action<string>? log = null)
+public sealed class OperationContext(ArmClient arm, ITokenProvider tokens, string subscriptionId, IReadOnlyDictionary<string, string> values, Action<string>? log = null)
 {
     /// <summary>Azure Resource Manager.</summary>
     public ArmClient Arm { get; } = arm;
+
+    /// <summary>The signed-in identity, for data planes and other audiences. Send with <c>Arm.Rest</c> to keep the log.</summary>
+    public ITokenProvider Tokens { get; } = tokens;
 
     /// <summary>The chosen subscription.</summary>
     public string SubscriptionId { get; } = subscriptionId;

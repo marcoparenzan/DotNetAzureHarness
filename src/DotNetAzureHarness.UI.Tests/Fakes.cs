@@ -41,3 +41,13 @@ internal sealed class StaticTokens : ITokenProvider
     public ValueTask<AccessToken> GetTokenAsync(string resource, CancellationToken cancellationToken = default) =>
         ValueTask.FromResult(new AccessToken("tok", DateTimeOffset.UtcNow.AddHours(1)));
 }
+
+/// <summary>A sign-in the user never completes.</summary>
+internal sealed class WaitingTokens : ITokenProvider
+{
+    public async ValueTask<AccessToken> GetTokenAsync(string resource, CancellationToken cancellationToken = default)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken);
+        return default;
+    }
+}

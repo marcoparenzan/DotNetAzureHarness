@@ -11,6 +11,7 @@ dotnet run --project src/DotNetAzureHarness.Desktop
 
 1. Choose how to sign in: **Device code** (type the code shown in the browser) or **Azure CLI session** (reuses `az login`).
 2. Choose the subscription.
+A sign-in that is waiting can be cancelled.
 3. Choose an operation, fill the fields, **Run**. Operations that cost money or delete something ask for a confirmation.
 
 The log shows every REST call with its status, with the subscription id replaced by `{subscription}`.
@@ -26,7 +27,8 @@ never written.
 ## Writing a module
 
 Reference `DotNetAzureHarness.Operations`, implement `IHarnessModule` and register it in the host
-(`services.AddSingleton<IHarnessModule, MyModule>()`). A module has no UI code: the shell builds the form from the declaration.
+(`services.AddSingleton<IHarnessModule, MyModule>()`). A module has no UI code: the shell builds the form from the declaration. An operation receives ARM (`c.Arm`), the signed-in
+identity for other audiences (`c.Tokens`) and the log.
 
 ```csharp
 public sealed class HelloModule : IHarnessModule

@@ -56,6 +56,19 @@ public sealed class ShellTests : TestContext
     }
 
     [Fact]
+    public void SigningInCanBeCancelled()
+    {
+        Services.AddSingleton(new AzureConnector(new HttpClient(azure), new WaitingTokens()));
+        var shell = RenderComponent<HarnessShell>();
+        shell.Find("#connect").Click();
+
+        shell.WaitForElement("#cancel-signin").Click();
+
+        shell.WaitForAssertion(() => Assert.Contains("Cancelled", shell.Find(".hz-outcome.failed").TextContent));
+        Assert.False(shell.Find("#connect").HasAttribute("disabled"));
+    }
+
+    [Fact]
     public void SuggestsTheResourceGroups()
     {
         var shell = SignedIn();

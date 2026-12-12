@@ -26,6 +26,7 @@ public partial class HarnessShell : IRestObserver
     private HarnessOperation? selected;
     private CancellationTokenSource? cancellation;
     private bool busy;
+    private bool signingIn;
     private bool confirming;
     private bool failed;
     private string? outcome;
@@ -50,6 +51,7 @@ public partial class HarnessShell : IRestObserver
 
     private async Task ConnectAsync()
     {
+        signingIn = true;
         await WorkAsync(async ct =>
         {
             connection = null;
@@ -65,6 +67,7 @@ public partial class HarnessShell : IRestObserver
             return $"Signed in: {connection.Subscriptions.Count} subscriptions.";
         });
         deviceCode = null;
+        signingIn = false;
         await SuggestAsync();
     }
 
@@ -164,7 +167,7 @@ public partial class HarnessShell : IRestObserver
     }
 
     private OperationContext Context() =>
-        new(connection!.Arm, subscriptionId, new Dictionary<string, string>(values), line => Append(line));
+        new(connection!.Arm, connection.Tokens, subscriptionId, new Dictionary<string, string>(values), line => Append(line));
 
     private async Task WorkAsync(Func<CancellationToken, Task<string>> work)
     {
@@ -214,7 +217,8 @@ public partial class HarnessShell : IRestObserver
     {
         _ = InvokeAsync(() =>
         {
-            log.Add(line);
+            // The subscription id is left out: the log is often on a projector or in a screenshot.
+            log.Add(subscriptionId.Length > 0 ? line.Replace(subscriptionId, "{subscription}", StringComparison.OrdinalIgnoreCase) : line);
             if (log.Count > LogLines)
                 log.RemoveRange(0, log.Count - LogLines);
             StateHasChanged();
@@ -223,10 +227,7 @@ public partial class HarnessShell : IRestObserver
 
     void IRestObserver.OnExchange(RestExchange e)
     {
-        // The subscription id is left out: the log is often on a projector or in a screenshot.
-        var path = Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) ? uri.AbsolutePath : e.Uri;
-        if (subscriptionId.Length > 0)
-            path = path.Replace(subscriptionId, "{subscription}", StringComparison.OrdinalIgnoreCase);
+        var path = Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) ? uri.Host == "management.azure.com" ? uri.AbsolutePath : uri.Host + uri.AbsolutePath : e.Uri;
         var status = e.Failure ?? e.StatusCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Append($"{e.Method} {path} -> {status} ({e.Duration.TotalMilliseconds:F0} ms)");
     }

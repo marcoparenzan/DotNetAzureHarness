@@ -18,10 +18,13 @@ public enum SignInMethod
 public sealed record SubscriptionInfo(string Id, string Name);
 
 /// <summary>A signed-in connection to Azure Resource Manager.</summary>
-public sealed class AzureConnection(ArmClient arm, IReadOnlyList<SubscriptionInfo> subscriptions)
+public sealed class AzureConnection(ArmClient arm, ITokenProvider tokens, IReadOnlyList<SubscriptionInfo> subscriptions)
 {
     /// <summary>Azure Resource Manager.</summary>
     public ArmClient Arm { get; } = arm;
+
+    /// <summary>The signed-in identity.</summary>
+    public ITokenProvider Tokens { get; } = tokens;
 
     /// <summary>The visible subscriptions, by name.</summary>
     public IReadOnlyList<SubscriptionInfo> Subscriptions { get; } = subscriptions;
@@ -54,6 +57,6 @@ public sealed class AzureConnector(HttpClient? http = null, ITokenProvider? toke
         var subscriptions = new List<SubscriptionInfo>();
         await foreach (var item in arm.ListAsync("/subscriptions", SubscriptionsApiVersion, cancellationToken).ConfigureAwait(false))
             subscriptions.Add(new SubscriptionInfo(item["subscriptionId"]!.GetValue<string>(), item["displayName"]?.GetValue<string>() ?? ""));
-        return new AzureConnection(arm, [.. subscriptions.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)]);
+        return new AzureConnection(arm, provider, [.. subscriptions.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)]);
     }
 }
