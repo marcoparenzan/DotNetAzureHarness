@@ -1,0 +1,136 @@
+@implements IDisposable
+@inject IEnumerable<IHarnessModule> Modules
+@inject AzureConnector Connector
+@inject ParameterStore Store
+@inject HarnessState State
+
+<div class="hz">
+    <aside class="hz-side">
+        <h1>@Title</h1>
+
+        <section class="hz-connect">
+            <label>Sign in with
+                <select id="method" @bind="method" disabled="@busy">
+                    <option value="@SignInMethod.DeviceCode">Device code</option>
+                    <option value="@SignInMethod.AzureCli">Azure CLI session</option>
+                </select>
+            </label>
+            <label>Tenant <input id="tenant" @bind="tenant" placeholder="id or domain (optional)" disabled="@busy" /></label>
+            <button id="connect" class="primary" @onclick="ConnectAsync" disabled="@busy">@(connection is null ? "Sign in" : "Sign in again")</button>
+            @if (connection is not null)
+            {
+                <label>Subscription
+                    <select id="subscription" value="@subscriptionId" @onchange="SubscriptionChangedAsync" disabled="@busy">
+                        <option value="">Choose…</option>
+                        @foreach (var s in connection.Subscriptions)
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    </select>
+                </label>
+            }
+        </section>
+
+        <nav>
+            @foreach (var module in Modules)
+            {
+                <h2>@module.Title</h2>
+                @foreach (var group in module.Operations.GroupBy(o => o.Group))
+                {
+                    <h3>@group.Key</h3>
+                    @foreach (var operation in group)
+                    {
+                        <button class="hz-op @(operation == selected ? "selected" : "")" data-op="@operation.Id" @onclick="() => SelectAsync(operation)" disabled="@busy">@operation.Title</button>
+                    }
+                }
+            }
+        </nav>
+    </aside>
+
+    <main class="hz-main">
+        @if (deviceCode is not null)
+        {
+            <p class="hz-notice" role="status">@deviceCode</p>
+        }
+
+        @if (selected is null)
+        {
+            <p class="hz-empty">Sign in, choose a subscription, then choose an operation.</p>
+        }
+        else
+        {
+            <h2>@selected.Title</h2>
+            <p>@selected.Description</p>
+
+            <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                @foreach (var parameter in selected.Parameters)
+                {
+                    var key = parameter.Key;
+                    <label class="hz-field" @key="selected.Id + key">
+                        <span>@parameter.Label@(parameter.Required ? "" : " (optional)")</span>
+                        @if (parameter.Kind == ParameterKind.Choice)
+                        {
+                            <select name="@key" value="@Value(key)" @onchange="e => SetAsync(key, e)" disabled="@busy">
+                                @foreach (var choice in parameter.Choices)
+                                {
+                                    <option value="@choice">@choice</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <input name="@key" type="@(parameter.Kind == ParameterKind.Secret ? "password" : "text")" autocomplete="off"
+                                   list="@(suggestions.ContainsKey(key) ? "list-" + key : null)" value="@Value(key)"
+                                   @onchange="e => SetAsync(key, e)" disabled="@busy" />
+                            @if (suggestions.TryGetValue(key, out var names))
+                            {
+                                <datalist id="list-@key">
+                                    @foreach (var name in names)
+                                    {
+                                        <option value="@name"></option>
+                                    }
+                                </datalist>
+                            }
+                        }
+                        @if (parameter.Help is not null)
+                        {
+                            <small>@parameter.Help</small>
+                        }
+                    </label>
+                }
+
+                <div class="hz-actions">
+                    @if (confirming)
+                    {
+                        <span class="hz-warning">@selected.Confirmation</span>
+                        <button id="confirm" type="button" class="danger" @onclick="RunAsync">Yes, continue</button>
+                        <button type="button" @onclick="() => confirming = false">No</button>
+                    }
+                    else
+                    {
+                        <button id="run" type="submit" class="primary" disabled="@(busy || !Ready)">Run</button>
+                        @if (busy)
+                        {
+                            <button id="cancel" type="button" @onclick="Cancel">Cancel</button>
+                        }
+                        else if (!Ready)
+                        {
+                            <span class="hz-hint">Sign in and choose a subscription first.</span>
+                        }
+                    }
+                </div>
+            </form>
+        }
+
+        @if (outcome is not null)
+        {
+            <p class="hz-outcome @(failed ? "failed" : "done")" role="status">@outcome</p>
+        }
+
+        @if (log.Count > 0)
+        {
+            <h3>Log</h3>
+            <pre class="hz-log">@string.Join('\n', log)</pre>
+        }
+    </main>
+</div>

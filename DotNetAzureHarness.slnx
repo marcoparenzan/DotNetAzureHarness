@@ -1,8 +1,13 @@
 <Solution>
-  <Project Path="src/DotNetAzureHarness.Pki/DotNetAzureHarness.Pki.csproj" />
+  <Project Path="src/DotNetAzureHarness.Desktop/DotNetAzureHarness.Desktop.csproj" />
+  <Project Path="src/DotNetAzureHarness.Modules.Network/DotNetAzureHarness.Modules.Network.csproj" />
+  <Project Path="src/DotNetAzureHarness.Operations/DotNetAzureHarness.Operations.csproj" />
   <Project Path="src/DotNetAzureHarness.Pki.Tests/DotNetAzureHarness.Pki.Tests.csproj" />
-  <Project Path="src/DotNetAzureHarness.Rest/DotNetAzureHarness.Rest.csproj" />
+  <Project Path="src/DotNetAzureHarness.Pki/DotNetAzureHarness.Pki.csproj" />
   <Project Path="src/DotNetAzureHarness.Rest.Tests/DotNetAzureHarness.Rest.Tests.csproj" />
-  <Project Path="src/DotNetAzureHarness.RestCore/DotNetAzureHarness.RestCore.csproj" />
+  <Project Path="src/DotNetAzureHarness.Rest/DotNetAzureHarness.Rest.csproj" />
   <Project Path="src/DotNetAzureHarness.RestCore.Tests/DotNetAzureHarness.RestCore.Tests.csproj" />
+  <Project Path="src/DotNetAzureHarness.RestCore/DotNetAzureHarness.RestCore.csproj" />
+  <Project Path="src/DotNetAzureHarness.UI/DotNetAzureHarness.UI.csproj" />
+  <Project Path="src/DotNetAzureHarness.UI.Tests/DotNetAzureHarness.UI.Tests.csproj" />
 </Solution>

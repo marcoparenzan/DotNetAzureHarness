@@ -6,3 +6,7 @@
 - Refresh tokens are kept in memory only.
 - **Intermittent test failure, not identified** (seen in AzureIoTShipyard before the PKI moved here): on 2026-12-12 one of the 27 PKI tests failed once, right after a build; 86 further runs passed. Run with `--logger trx --results-directory D:\Dev\BuildArtifacts\logs` to keep the name.
 - `Rest`: no network security groups, so a public IP cannot be opened from code yet. Basic and Standard Bastion were not run.
+- Application, tried on 2026-12-12 with the Azure CLI session: sign-in, suggestions, list resources, create and delete a virtual network and a subnet, refused overlap, confirmation.
+- Application, not tried: device code sign-in, the virtual machine, public IP, Bastion and VPN operations from the UI, Cancel, closing while an operation runs.
+- When Azure asks for a stronger sign-in (claims challenge, for example MFA) the application only shows the error.
+- The application is in English; the AzureIoTShipyard one is in Italian.

@@ -2,12 +2,16 @@
 
 ## Install
 
-Requirements: .NET 11 SDK.
+Requirements: .NET 11 SDK. The desktop application also needs Windows with the WebView2 runtime.
 
 ```powershell
 dotnet build DotNetAzureHarness.slnx
 dotnet test  DotNetAzureHarness.slnx
+dotnet run   --project src/DotNetAzureHarness.Desktop      # the application, see docs/UI.md
 dotnet pack  src/DotNetAzureHarness.RestCore -c Release     # to D:\Dev\NuGetLocalFeed
+dotnet pack  src/DotNetAzureHarness.Operations -c Release
+dotnet pack  src/DotNetAzureHarness.UI       -c Release
+dotnet pack  src/DotNetAzureHarness.Modules.Network -c Release
 dotnet pack  src/DotNetAzureHarness.Rest     -c Release
 dotnet pack  src/DotNetAzureHarness.Pki      -c Release
 dotnet add package DotNetAzureHarness.RestCore --prerelease # in the consuming project

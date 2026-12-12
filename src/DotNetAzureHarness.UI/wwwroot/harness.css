@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --bg: #0b1220; --panel: #111a2e; --line: #2a3753; --text: #dbe4f3; --muted: #8b9bb8; --accent: #38bdf8; --bad: #f87171; --good: #4ade80; }
+html, body, #app { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+.hz { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+.hz-side { overflow-y: auto; padding: 16px; background: var(--panel); border-right: 1px solid var(--line); }
+.hz-main { overflow-y: auto; padding: 24px 32px; }
+.hz h1 { font-size: 20px; margin: 0 0 16px; color: var(--accent); }
+.hz h2 { font-size: 16px; margin: 20px 0 6px; }
+.hz h3 { font-size: 11px; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.hz label { display: block; margin-bottom: 10px; }
+.hz input, .hz select { box-sizing: border-box; display: block; width: 100%; margin-top: 3px; padding: 7px 9px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+.hz form { max-width: 560px; }
+.hz small, .hz-hint, .hz-empty { color: var(--muted); }
+.hz button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 6px 14px; cursor: pointer; }
+.hz button:disabled { opacity: .45; cursor: not-allowed; }
+.hz button.primary { background: var(--accent); border-color: var(--accent); color: #04121c; font-weight: 600; }
+.hz button.danger { background: var(--bad); border-color: var(--bad); color: #1c0404; font-weight: 600; }
+.hz button.hz-op { display: block; width: 100%; text-align: left; border-color: transparent; padding: 4px 8px; }
+.hz button.hz-op:hover:enabled, .hz button.hz-op.selected { background: var(--bg); border-color: var(--line); }
+.hz-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.hz-warning { color: var(--bad); flex-basis: 100%; }
+.hz-notice { border: 1px solid var(--accent); border-radius: 6px; padding: 12px; user-select: all; }
+.hz-outcome { border-left: 3px solid var(--good); padding: 8px 12px; white-space: pre-wrap; }
+.hz-outcome.failed { border-color: var(--bad); }
+.hz-log { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }

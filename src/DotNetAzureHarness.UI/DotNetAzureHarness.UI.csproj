@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <Description>Blazor shell for harness modules: sign-in, subscription, the operations of each module, their forms and the REST log.</Description>
+    <PackageTags>azure;blazor;ui</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <ProjectReference Include="../DotNetAzureHarness.Operations/DotNetAzureHarness.Operations.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Harness module for Azure networks and virtual machines: the operations of DotNetAzureHarness.Rest, ready for a user interface.</Description>
+    <PackageTags>azure;network;vm;module</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DotNetAzureHarness.Operations/DotNetAzureHarness.Operations.csproj" />
+    <ProjectReference Include="../DotNetAzureHarness.Rest/DotNetAzureHarness.Rest.csproj" />
+  </ItemGroup>
+</Project>
