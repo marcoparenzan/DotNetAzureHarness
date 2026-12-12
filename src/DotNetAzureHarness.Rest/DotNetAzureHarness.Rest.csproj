@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetAzureHarness.Rest</RootNamespace>
+    <Description>General Azure Resource Manager operations over REST only: resource groups, resource providers, role assignments. Built on DotNetAzureHarness.RestCore, no SDK, no CLI.</Description>
+    <PackageTags>azure;rest;arm;rbac</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DotNetAzureHarness.RestCore/DotNetAzureHarness.RestCore.csproj" />
+    <InternalsVisibleTo Include="DotNetAzureHarness.Rest.Tests" />
+  </ItemGroup>
+</Project>

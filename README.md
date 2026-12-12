@@ -17,6 +17,8 @@ The other harnesses use only the packages they need from here. Nothing here know
 | Package | Content |
 |---|---|
 | [`DotNetAzureHarness.RestCore`](docs/RESTCORE.md) | Azure over REST with no dependencies: Entra ID tokens without MSAL, SAS, HTTP pipeline with retries, dry run and redaction, ARM ids, long-running operations, paging |
+| [`DotNetAzureHarness.Rest`](docs/REST.md) | General ARM operations over REST: resource groups, providers, role assignments |
+| [`DotNetAzureHarness.Pki`](docs/PKI.md) | Local X.509 PKI in pure .NET (not specific to Azure): CAs, client certificates, CSRs, chain validation, signed payloads |
 
 Planned here: client configuration, telemetry, .NET dependency injection integration. None exists yet.
 

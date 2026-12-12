@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DotNetAzureHarness.Pki</RootNamespace>
+    <Description>Local PKI in pure .NET: ECC P-384 certificate authorities, client keys, certificates and signing requests, proof-of-possession certificates, chain validation, PEM, signed payloads. No package dependencies.</Description>
+    <PackageTags>x509;pki;certificates;pem;csr</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
