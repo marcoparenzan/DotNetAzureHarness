@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/DotNetAzureHarness.RestCore/DotNetAzureHarness.RestCore.csproj" />
+  <Project Path="src/DotNetAzureHarness.RestCore.Tests/DotNetAzureHarness.RestCore.Tests.csproj" />
+</Solution>

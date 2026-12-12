@@ -1,0 +1,23 @@
+# DotNetAzureHarness
+
+Shared .NET libraries for building applications on Azure.
+Projects built to work independently and designed to work together.
+
+| Harness | Scope |
+|---|---|
+| **DotNetAzureHarness** (this) | Common .NET libraries for Azure |
+| AzureIoTHarness | Devices, connectivity and IoT messaging on Azure |
+| AzureDataHarness | Data acquisition, processing and access on Azure |
+| DotNetScienceHarness | Scientific computing, analysis and simulation in .NET (independent of Azure) |
+
+The other harnesses use only the packages they need from here. Nothing here knows about IoT or data.
+
+## Packages
+
+| Package | Content |
+|---|---|
+| [`DotNetAzureHarness.RestCore`](docs/RESTCORE.md) | Azure over REST with no dependencies: Entra ID tokens without MSAL, SAS, HTTP pipeline with retries, dry run and redaction, ARM ids, long-running operations, paging |
+
+Planned here: client configuration, telemetry, .NET dependency injection integration. None exists yet.
+
+See [USAGE.md](USAGE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [OPENPOINTS.md](OPENPOINTS.md).
