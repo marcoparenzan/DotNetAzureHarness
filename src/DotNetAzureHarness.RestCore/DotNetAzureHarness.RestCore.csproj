@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>DotNetAzureHarness.RestCore</RootNamespace>
-    <Version>0.1.0-net11-preview.3</Version>
+    <Version>0.1.0-net11-preview.4</Version>
     <Description>REST foundation for Azure: Entra ID tokens without MSAL (device code, client secret, client certificate, managed identity, optional Azure CLI), IoT Hub/DPS SAS, HTTP pipeline with retries and redaction, ARM resource ids, long-running operations and paging. No package dependencies.</Description>
     <PackageTags>azure;rest;arm;iot;entra</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

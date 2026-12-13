@@ -17,6 +17,10 @@
             </label>
             <label>Tenant <input id="tenant" @bind="tenant" placeholder="id or domain (optional)" disabled="@busy" /></label>
             <button id="connect" class="primary" @onclick="ConnectAsync" disabled="@busy">@(connection is null ? "Sign in" : "Sign in again")</button>
+            @if (claimsChallenge is not null && !signingIn)
+            {
+                <button id="step-up" class="primary" @onclick="StepUpAsync" disabled="@busy">Sign in with MFA</button>
+            }
             @if (signingIn)
             {
                 <button id="cancel-signin" @onclick="Cancel">Cancel</button>

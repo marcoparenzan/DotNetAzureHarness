@@ -79,6 +79,22 @@ public sealed class ShellTests : TestContext
     }
 
     [Fact]
+    public void ARefusalForMfaOffersToSignInAgain()
+    {
+        azure.WritesNeedMfa = true;
+        var shell = SignedIn();
+        Open(shell, "network.group");
+        Type(shell, "resourceGroup", "rg-a");
+        Type(shell, "location", "westeurope");
+        shell.Find("form").Submit();
+
+        shell.WaitForElement("#step-up").Click();
+
+        shell.WaitForAssertion(() => Assert.Empty(shell.FindAll("#step-up")));
+        Assert.Contains("Signed in", shell.Find(".hz-outcome").TextContent);
+    }
+
+    [Fact]
     public void SuggestsTheResourceGroups()
     {
         var shell = SignedIn();

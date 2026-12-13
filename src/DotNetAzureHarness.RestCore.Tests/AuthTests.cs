@@ -86,6 +86,41 @@ public class AuthTests
     }
 
     [Fact]
+    public async Task Device_code_sends_the_decoded_claims_challenge()
+    {
+        const string claims = """{"access_token":{"acrs":{"essential":true,"values":["p1"]}}}""";
+        var time = new FakeTime(Make.T0);
+        var h = new QueueHandler()
+            .Enqueue(HttpStatusCode.OK, """{"device_code":"DC","user_code":"U","verification_uri":"https://x","expires_in":900,"interval":1}""")
+            .Enqueue(HttpStatusCode.OK, """{"access_token":"a","expires_in":3600}""");
+        var p = new DeviceCodeTokenProvider("organizations", (_, _) => Task.CompletedTask, options: Make.TokenOptions(h, time),
+            claims: Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(claims)).TrimEnd('='));
+
+        await p.GetTokenAsync(Audiences.Arm);
+
+        Assert.Equal(claims, Form(h.Requests[0].Body, "claims"));
+    }
+
+    [Fact]
+    public async Task Cli_login_passes_the_claims_to_the_tenant_of_the_session()
+    {
+        var commands = new List<string>();
+        var p = new AzureCliTokenProvider(runner: (psi, _) =>
+        {
+            commands.Add(string.Join(' ', psi.ArgumentList.SkipWhile(a => a is "/d" or "/c" or "az")));
+            return Task.FromResult((0, "contoso.onmicrosoft.com\n", ""));
+        });
+
+        await p.LoginAsync("eyJhIjoxfQ==");
+
+        Assert.Equal(2, commands.Count);
+        Assert.StartsWith("account show", commands[0]);
+        Assert.Contains("login --tenant contoso.onmicrosoft.com", commands[1]);
+        Assert.Contains("--claims-challenge eyJhIjoxfQ==", commands[1]);
+        await Assert.ThrowsAsync<ArgumentException>(() => p.LoginAsync("x & calc"));
+    }
+
+    [Fact]
     public async Task Device_code_signs_in_again_when_the_refresh_token_is_rejected()
     {
         var time = new FakeTime(Make.T0);

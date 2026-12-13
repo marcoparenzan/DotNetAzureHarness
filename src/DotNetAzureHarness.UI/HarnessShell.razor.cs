@@ -31,6 +31,7 @@ public partial class HarnessShell : IRestObserver
     private bool failed;
     private string? outcome;
     private string? deviceCode;
+    private string? claimsChallenge;
 
     /// <summary>Name of the application.</summary>
     [Parameter]
@@ -49,7 +50,12 @@ public partial class HarnessShell : IRestObserver
 
     private string Value(string key) => values.GetValueOrDefault(key, "");
 
-    private async Task ConnectAsync()
+    private Task ConnectAsync() => ConnectAsync(null);
+
+    // Azure refused a call and asked for a stronger sign-in: sign in again with its challenge.
+    private Task StepUpAsync() => ConnectAsync(claimsChallenge);
+
+    private async Task ConnectAsync(string? claims)
     {
         signingIn = true;
         await WorkAsync(async ct =>
@@ -57,10 +63,11 @@ public partial class HarnessShell : IRestObserver
             connection = null;
             ForgetSuggestions();
             connection = await Connector.ConnectAsync(method, tenant,
-                code => _ = InvokeAsync(() => { deviceCode = code.Message; StateHasChanged(); }), this, ct);
+                code => _ = InvokeAsync(() => { deviceCode = code.Message; StateHasChanged(); }), this, ct, claims);
             var previous = values.GetValueOrDefault(SubscriptionKey);
             subscriptionId = connection.Subscriptions.FirstOrDefault(s => s.Id == previous)?.Id
                              ?? (connection.Subscriptions.Count == 1 ? connection.Subscriptions[0].Id : "");
+            claimsChallenge = null;
             values[MethodKey] = method.ToString();
             values[TenantKey] = tenant.Trim();
             Save();
@@ -184,6 +191,12 @@ public partial class HarnessShell : IRestObserver
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
             (failed, outcome) = (true, "Cancelled. Azure may still be completing what had already started.");
+        }
+        catch (AzureRestException ex) when (ex.Claims is not null)
+        {
+            claimsChallenge = ex.Claims;
+            (failed, outcome) = (true, "Azure asks for a stronger sign-in, for example MFA. Use \"Sign in with MFA\", then run the operation again.");
+            Append(ex.Message);
         }
         catch (Exception ex)
         {

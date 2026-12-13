@@ -1,3 +1,4 @@
+using System.Text;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -59,6 +60,13 @@ internal sealed partial class EntraTokenEndpoint
         if (!response.IsSuccessStatusCode)
             throw new TokenAcquisitionException("http_error", $"HTTP {(int)response.StatusCode}");
         return root;
+    }
+
+    /// <summary>The JSON of a claims challenge, which services send base64 or base64url encoded.</summary>
+    public static string DecodeClaims(string claims)
+    {
+        var text = claims.Replace('-', '+').Replace('_', '/').TrimEnd('=');
+        return Encoding.UTF8.GetString(Convert.FromBase64String(text.PadRight(text.Length + (4 - text.Length % 4) % 4, '=')));
     }
 
     public TokenResult ReadToken(JsonElement e) => ReadToken(e, Now);

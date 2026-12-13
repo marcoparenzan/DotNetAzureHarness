@@ -13,6 +13,8 @@ internal sealed class FakeAzure : HttpMessageHandler
 
     public bool NoSubscriptions { get; set; }
 
+    public bool WritesNeedMfa { get; set; }
+
     public IEnumerable<(string Method, string Path, string? Body)> Writes => Requests.Where(r => r.Method != "GET");
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -20,6 +22,13 @@ internal sealed class FakeAzure : HttpMessageHandler
         var path = request.RequestUri!.AbsolutePath;
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Method.Method, path, body));
+
+        if (request.Method == HttpMethod.Put && WritesNeedMfa)
+        {
+            var refused = Json(HttpStatusCode.Unauthorized, """{"error":{"code":"RequestDisallowedByAzure","message":"MFA is required"}}""");
+            refused.Headers.TryAddWithoutValidation("WWW-Authenticate", "Bearer error=\"insufficient_claims\", claims=\"eyJhIjoxfQ==\"");
+            return refused;
+        }
 
         if (request.Method == HttpMethod.Put)
             return Json(HttpStatusCode.OK, $$$"""{"id":"{{{path}}}","name":"{{{path[(path.LastIndexOf('/') + 1)..]}}}","location":"westeurope","properties":{"provisioningState":"Succeeded"}}""");

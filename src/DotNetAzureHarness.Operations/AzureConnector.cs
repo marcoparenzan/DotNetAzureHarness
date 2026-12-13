@@ -43,13 +43,16 @@ public sealed class AzureConnector(HttpClient? http = null, ITokenProvider? toke
     /// <param name="prompt">Shows the device code instructions.</param>
     /// <param name="observer">Receives every REST call.</param>
     /// <param name="cancellationToken">Cancellation.</param>
+    /// <param name="claims">A claims challenge of a refused call (<see cref="AzureRestException.Claims"/>) to satisfy, for example MFA.</param>
     public async Task<AzureConnection> ConnectAsync(SignInMethod method, string? tenantId, Action<DeviceCodeInfo> prompt,
-        IRestObserver? observer = null, CancellationToken cancellationToken = default)
+        IRestObserver? observer = null, CancellationToken cancellationToken = default, string? claims = null)
     {
         var tenant = string.IsNullOrWhiteSpace(tenantId) ? null : tenantId.Trim();
+        if (tokens is null && claims is not null && method == SignInMethod.AzureCli)
+            await new AzureCliTokenProvider(tenant).LoginAsync(claims, cancellationToken).ConfigureAwait(false);
         var provider = tokens ?? (method == SignInMethod.AzureCli
             ? new AzureCliTokenProvider(tenant).WithCache()
-            : new DeviceCodeTokenProvider(tenant ?? "organizations", (code, _) => { prompt(code); return Task.CompletedTask; }).WithCache());
+            : new DeviceCodeTokenProvider(tenant ?? "organizations", (code, _) => { prompt(code); return Task.CompletedTask; }, claims: claims).WithCache());
         var rest = new RestClient(http, new RestClientOptions { Observer = observer });
         // A VPN gateway takes 30 to 45 minutes.
         var arm = new ArmClient(rest, provider, lro: new LroOptions { Timeout = TimeSpan.FromMinutes(60) });

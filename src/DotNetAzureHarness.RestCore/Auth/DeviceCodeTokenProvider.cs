@@ -23,6 +23,7 @@ public sealed class DeviceCodeTokenProvider : ITokenProvider
     private readonly TokenProviderOptions options;
     private readonly string clientId;
     private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly string? claims;
     private string? refreshToken;
 
     /// <summary>Creates the provider.</summary>
@@ -30,9 +31,11 @@ public sealed class DeviceCodeTokenProvider : ITokenProvider
     /// <param name="prompt">Shows <see cref="DeviceCodeInfo.Message"/> to the user.</param>
     /// <param name="clientId">Public client id. Default: <see cref="EntraDefaults.AzureCliClientId"/>.</param>
     /// <param name="options">Authority, clock, delay, HTTP client.</param>
-    public DeviceCodeTokenProvider(string tenantId, Func<DeviceCodeInfo, CancellationToken, Task> prompt, string? clientId = null, TokenProviderOptions? options = null)
+    /// <param name="claims">A claims challenge (base64) to satisfy at sign-in, for example MFA.</param>
+    public DeviceCodeTokenProvider(string tenantId, Func<DeviceCodeInfo, CancellationToken, Task> prompt, string? clientId = null, TokenProviderOptions? options = null, string? claims = null)
     {
         this.options = options ?? new TokenProviderOptions();
+        this.claims = claims is null ? null : EntraTokenEndpoint.DecodeClaims(claims);
         endpoint = new EntraTokenEndpoint(this.options, tenantId);
         this.prompt = prompt ?? throw new ArgumentNullException(nameof(prompt));
         this.clientId = string.IsNullOrWhiteSpace(clientId) ? EntraDefaults.AzureCliClientId : clientId;
@@ -80,7 +83,10 @@ public sealed class DeviceCodeTokenProvider : ITokenProvider
 
     private async Task<TokenResult> SignInAsync(string scope, CancellationToken ct)
     {
-        var code = await endpoint.PostAsync(endpoint.DeviceCodeUri, [new("client_id", clientId), new("scope", scope)], ct).ConfigureAwait(false);
+        List<KeyValuePair<string, string>> form = [new("client_id", clientId), new("scope", scope)];
+        if (claims is not null)
+            form.Add(new("claims", claims));
+        var code = await endpoint.PostAsync(endpoint.DeviceCodeUri, form, ct).ConfigureAwait(false);
         var deviceCode = RequiredString(code, "device_code");
         var started = endpoint.Now;
         var expiresOn = started.AddSeconds(EntraTokenEndpoint.TryReadSeconds(code, "expires_in", out var e) ? e : 900);

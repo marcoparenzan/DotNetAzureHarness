@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Version>0.1.0-net11-preview.2</Version>
     <Description>What a harness module offers to a user interface: operations, their parameters, the Azure connection and the local parameter store. No UI dependency.</Description>
     <PackageTags>azure;operations;modules</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
