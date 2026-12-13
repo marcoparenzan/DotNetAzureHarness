@@ -19,4 +19,7 @@ dotnet add package DotNetAzureHarness.RestCore --prerelease # in the consuming p
 
 A content change needs a new `Version` in `Directory.Build.props` (`x.y.z-net11-preview.n`), or NuGet keeps the cached copy.
 
+To use the packages without building them: they are on the public feed `https://nuget.marcoparenzan.com/v3/index.json`
+(see `nuget.config`). A version there can be older than this source.
+
 Use of the libraries: [docs/RESTCORE.md](docs/RESTCORE.md), [docs/REST.md](docs/REST.md), [docs/PKI.md](docs/PKI.md). Sample notebooks: [samples](samples/README.md).

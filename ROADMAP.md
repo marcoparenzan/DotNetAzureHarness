@@ -9,6 +9,7 @@
 - 2026-12-13: `RestCore` and `UI` `preview.3`: the device code sign-in survives a network error; a sign-in with no subscription points to the tenant.
 - 2026-12-13: sign-in again on a claims challenge (MFA): `RestCore` and `UI` `preview.4`, `Operations` `preview.2`.
 - 2026-12-13: pluggable naming convention for every module, proposed by the shell: `Operations` `preview.3`, `UI` `preview.5`, `Modules.Network` `preview.2`.
+- 2026-12-13: `Rest` `preview.4` (depends on `RestCore` `preview.4`) and `Modules.Network` `preview.3`.
 - Next for the application: k3s (commands through `wsl.exe`, cluster calls with the `KubernetesClient` library), Azure Arc and IoT Operations (`az` only for connect, init and create).
 - Then: retire the AzureIoTShipyard desktop application and its PowerShell procedures.
 - To try: k3s in a WSL container (WSLC) instead of a distribution.

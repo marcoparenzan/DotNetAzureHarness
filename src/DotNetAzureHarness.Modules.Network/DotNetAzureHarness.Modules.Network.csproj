@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.0-net11-preview.2</Version>
+    <Version>0.1.0-net11-preview.3</Version>
     <Description>Harness module for Azure networks and virtual machines: the operations of DotNetAzureHarness.Rest, ready for a user interface.</Description>
     <PackageTags>azure;network;vm;module</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
