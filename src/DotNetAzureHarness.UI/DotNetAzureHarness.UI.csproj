@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <Version>0.1.0-net11-preview.2</Version>
+    <Version>0.1.0-net11-preview.3</Version>
     <Description>Blazor shell for harness modules: sign-in, subscription, the operations of each module, their forms and the REST log.</Description>
     <PackageTags>azure;blazor;ui</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

@@ -11,6 +11,8 @@ internal sealed class FakeAzure : HttpMessageHandler
 
     public List<(string Method, string Path, string? Body)> Requests { get; } = [];
 
+    public bool NoSubscriptions { get; set; }
+
     public IEnumerable<(string Method, string Path, string? Body)> Writes => Requests.Where(r => r.Method != "GET");
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -23,6 +25,8 @@ internal sealed class FakeAzure : HttpMessageHandler
             return Json(HttpStatusCode.OK, $$$"""{"id":"{{{path}}}","name":"{{{path[(path.LastIndexOf('/') + 1)..]}}}","location":"westeurope","properties":{"provisioningState":"Succeeded"}}""");
         if (request.Method == HttpMethod.Delete)
             return Json(HttpStatusCode.NoContent, "");
+        if (path == "/subscriptions" && NoSubscriptions)
+            return Json(HttpStatusCode.OK, """{"value":[]}""");
         if (path == "/subscriptions")
             return Json(HttpStatusCode.OK, $$"""{"value":[{"subscriptionId":"{{Sub}}","displayName":"Lab"},{"subscriptionId":"99999999-2222-3333-4444-555555555555","displayName":"Other"}]}""");
         if (path.EndsWith("/resourcegroups", StringComparison.Ordinal))

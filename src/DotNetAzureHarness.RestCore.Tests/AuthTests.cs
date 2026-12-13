@@ -72,6 +72,20 @@ public class AuthTests
     }
 
     [Fact]
+    public async Task Device_code_keeps_polling_after_a_network_error()
+    {
+        var time = new FakeTime(Make.T0);
+        var h = new QueueHandler()
+            .Enqueue(HttpStatusCode.OK, """{"device_code":"DC","user_code":"U","verification_uri":"https://x","expires_in":900,"interval":5}""")
+            .Throw(new HttpRequestException("No such host is known."))
+            .Throw(new TaskCanceledException("timeout"))
+            .Enqueue(HttpStatusCode.OK, """{"access_token":"a","expires_in":3600}""");
+        var p = new DeviceCodeTokenProvider("organizations", (_, _) => Task.CompletedTask, options: Make.TokenOptions(h, time));
+
+        Assert.Equal("a", (await p.GetTokenAsync(Audiences.Arm)).Token);
+    }
+
+    [Fact]
     public async Task Device_code_signs_in_again_when_the_refresh_token_is_rejected()
     {
         var time = new FakeTime(Make.T0);

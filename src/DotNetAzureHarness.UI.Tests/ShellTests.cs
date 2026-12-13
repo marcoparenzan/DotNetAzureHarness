@@ -69,6 +69,16 @@ public sealed class ShellTests : TestContext
     }
 
     [Fact]
+    public void SigningInWithoutSubscriptionsPointsToTheTenant()
+    {
+        azure.NoSubscriptions = true;
+        var shell = RenderComponent<HarnessShell>();
+        shell.Find("#connect").Click();
+
+        shell.WaitForAssertion(() => Assert.Contains("fill in Tenant", shell.Find(".hz-outcome").TextContent));
+    }
+
+    [Fact]
     public void SuggestsTheResourceGroups()
     {
         var shell = SignedIn();

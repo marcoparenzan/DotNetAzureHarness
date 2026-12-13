@@ -64,7 +64,9 @@ public partial class HarnessShell : IRestObserver
             values[MethodKey] = method.ToString();
             values[TenantKey] = tenant.Trim();
             Save();
-            return $"Signed in: {connection.Subscriptions.Count} subscriptions.";
+            return connection.Subscriptions.Count > 0
+                ? $"Signed in: {connection.Subscriptions.Count} subscriptions."
+                : "Signed in, but no subscription is visible. If they belong to another tenant, fill in Tenant and sign in again.";
         });
         deviceCode = null;
         signingIn = false;

@@ -92,11 +92,13 @@ public sealed class DeviceCodeTokenProvider : ITokenProvider
             expiresOn);
         await prompt(info, ct).ConfigureAwait(false);
 
+        string? networkError = null;
         while (true)
         {
             await options.Delay(interval, ct).ConfigureAwait(false);
             if (endpoint.Now >= expiresOn)
-                throw new TokenAcquisitionException("expired_token", "the device code expired before the sign-in was completed");
+                throw new TokenAcquisitionException("expired_token", "the device code expired before the sign-in was completed"
+                    + (networkError is null ? "" : $" (last network error: {networkError})"));
             try
             {
                 return endpoint.ReadToken(await endpoint.PostAsync(endpoint.TokenUri,
@@ -112,6 +114,14 @@ public sealed class DeviceCodeTokenProvider : ITokenProvider
             catch (TokenAcquisitionException ex) when (ex.Error == "slow_down")
             {
                 interval += TimeSpan.FromSeconds(5); // RFC 8628 section 3.5
+            }
+            catch (HttpRequestException ex)
+            {
+                networkError = ex.Message; // for example after standby: the code is still valid, so ask again
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                networkError = ex.Message; // HttpClient timeout
             }
         }
     }
