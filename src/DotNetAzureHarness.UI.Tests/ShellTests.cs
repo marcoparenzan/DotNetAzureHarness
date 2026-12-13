@@ -187,6 +187,38 @@ public sealed class ShellTests : TestContext
     }
 
     [Fact]
+    public void ProposesANameForAnEmptyFieldAndUsesItOnRequest()
+    {
+        var shell = SignedIn();
+        Open(shell, "network.group");
+        Assert.Empty(shell.FindAll("[data-suggest]"));
+
+        shell.Find("#naming-project").Change("Thing 26");
+        shell.Find("#naming-environment").Change("dev");
+
+        Assert.Equal("Use thing26devweu", shell.Find("[data-suggest='resourceGroup']").TextContent.Trim());
+        shell.Find("[data-suggest='resourceGroup']").Click();
+        Assert.Equal("thing26devweu", shell.Find("[name='resourceGroup']").GetAttribute("value"));
+        Assert.Empty(shell.FindAll("[data-suggest='resourceGroup']"));
+    }
+
+    [Fact]
+    public void TheApplicationCanReplaceTheNamingConvention()
+    {
+        Services.AddSingleton<INamingConvention>(new KindAsName());
+        var shell = SignedIn();
+        Open(shell, "network.group");
+        shell.Find("#naming-project").Change("lab");
+
+        Assert.Equal("Use lab-resourceGroup", shell.Find("[data-suggest='resourceGroup']").TextContent.Trim());
+    }
+
+    private sealed class KindAsName : INamingConvention
+    {
+        public string Suggest(NameRule rule, NameParts parts) => $"{parts.Project}-{rule.Kind}";
+    }
+
+    [Fact]
     public void EveryOperationHasAUniqueIdAndAForm()
     {
         var operations = new NetworkModule().Operations;

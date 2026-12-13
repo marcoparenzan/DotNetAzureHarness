@@ -10,6 +10,10 @@ body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", sy
 .hz label { display: block; margin-bottom: 10px; }
 .hz input, .hz select { box-sizing: border-box; display: block; width: 100%; margin-top: 3px; padding: 7px 9px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
 .hz form { max-width: 560px; }
+.hz-naming { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; }
+.hz-naming legend { color: var(--muted); font-size: 12px; }
+.hz-suggested { margin: -6px 0 12px; }
+.hz .hz-suggested button { padding: 2px 8px; font-size: 12px; color: var(--accent); }
 .hz small, .hz-hint, .hz-empty { color: var(--muted); }
 .hz button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 6px 14px; cursor: pointer; }
 .hz button:disabled { opacity: .45; cursor: not-allowed; }

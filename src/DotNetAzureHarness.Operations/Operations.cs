@@ -54,6 +54,9 @@ public sealed record OperationParameter(string Key, string Label)
 
     /// <summary>The keys of the values <see cref="Suggest"/> reads: suggestions are read again only when one changes.</summary>
     public IReadOnlyList<string> SuggestDependsOn { get; init; } = [];
+
+    /// <summary>When the value is the name of a resource: how to propose one.</summary>
+    public NameRule? Naming { get; init; }
 }
 
 /// <summary>Something the user can run.</summary>

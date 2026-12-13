@@ -33,6 +33,11 @@ public partial class HarnessShell : IRestObserver
     private string? deviceCode;
     private string? claimsChallenge;
 
+    private INamingConvention naming = null!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     /// <summary>Name of the application.</summary>
     [Parameter]
     public string Title { get; set; } = "Azure Harness";
@@ -46,9 +51,28 @@ public partial class HarnessShell : IRestObserver
         if (Enum.TryParse<SignInMethod>(values.GetValueOrDefault(MethodKey), out var saved))
             method = saved;
         tenant = values.GetValueOrDefault(TenantKey, "");
+        naming = Services.GetService(typeof(INamingConvention)) as INamingConvention ?? new TemplateNaming();
     }
 
     private string Value(string key) => values.GetValueOrDefault(key, "");
+
+    // A name is proposed only for an empty field: a value of the user is never replaced.
+    private (string? Name, string? Problem)? SuggestedName(OperationParameter parameter)
+    {
+        if (parameter.Naming is not { } rule || Value(parameter.Key).Length > 0 || Value(NamingKeys.Project).Trim().Length == 0)
+            return null;
+        var region = rule.RegionKey is { } key
+            ? values.GetValueOrDefault(key) ?? selected?.Parameters.FirstOrDefault(p => p.Key == key)?.Default ?? ""
+            : "";
+        try
+        {
+            return (naming.Suggest(rule, new NameParts(Value(NamingKeys.Project), Value(NamingKeys.Environment), region)), null);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return (null, ex.Message);
+        }
+    }
 
     private Task ConnectAsync() => ConnectAsync(null);
 
@@ -111,6 +135,8 @@ public partial class HarnessShell : IRestObserver
         if (selected?.Parameters.Any(p => p.Key == key && p.Kind != ParameterKind.Secret) == true)
             await SuggestAsync();
     }
+
+    private Task UseAsync(string key, string name) => SetAsync(key, new ChangeEventArgs { Value = name });
 
     /// <summary>Reads the suggestions of the selected operation. A failure is only logged: the fields stay free text.</summary>
     private async Task SuggestAsync()

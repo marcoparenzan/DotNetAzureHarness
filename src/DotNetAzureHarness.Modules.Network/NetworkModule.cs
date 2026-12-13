@@ -14,17 +14,19 @@ public sealed class NetworkModule : IHarnessModule
     private const string Vpn = "Site-to-site VPN";
     private const string Removal = "Remove";
 
-    private static readonly OperationParameter Group = new("resourceGroup", "Resource group") { Suggest = GroupsAsync };
+    private static NameRule Rule(string kind, string template, int maxLength) => new(kind, template) { MaxLength = maxLength, RegionKey = "location" };
+
+    private static readonly OperationParameter Group = new("resourceGroup", "Resource group") { Suggest = GroupsAsync, Naming = Rule("resourceGroup", "{project}{env}{region}", 90) };
     private static readonly OperationParameter Location = new("location", "Region") { Default = "westeurope", Suggest = LocationsAsync };
-    private static readonly OperationParameter VNet = new("vnet", "Virtual network") { Suggest = (c, ct) => NamesAsync(c, "virtualNetworks", ct), SuggestDependsOn = ["resourceGroup"] };
-    private static readonly OperationParameter Subnet = new("subnet", "Subnet") { Suggest = SubnetsAsync, SuggestDependsOn = ["resourceGroup", "vnet"] };
-    private static readonly OperationParameter Nic = new("nic", "Network interface") { Suggest = (c, ct) => NamesAsync(c, "networkInterfaces", ct), SuggestDependsOn = ["resourceGroup"] };
-    private static readonly OperationParameter PublicIp = new("publicIp", "Public IP") { Suggest = (c, ct) => NamesAsync(c, "publicIPAddresses", ct), SuggestDependsOn = ["resourceGroup"] };
-    private static readonly OperationParameter Vm = new("vm", "Virtual machine");
-    private static readonly OperationParameter Bastion = new("bastion", "Bastion");
-    private static readonly OperationParameter Gateway = new("gateway", "VPN gateway") { Suggest = (c, ct) => NamesAsync(c, "virtualNetworkGateways", ct), SuggestDependsOn = ["resourceGroup"] };
-    private static readonly OperationParameter LocalGateway = new("localGateway", "Local network gateway");
-    private static readonly OperationParameter Connection = new("connection", "Connection");
+    private static readonly OperationParameter VNet = new("vnet", "Virtual network") { Suggest = (c, ct) => NamesAsync(c, "virtualNetworks", ct), SuggestDependsOn = ["resourceGroup"], Naming = Rule("virtualNetwork", "{project}vnet{env}{region}", 64) };
+    private static readonly OperationParameter Subnet = new("subnet", "Subnet") { Suggest = SubnetsAsync, SuggestDependsOn = ["resourceGroup", "vnet"], Naming = Rule("subnet", "{project}snet{env}{region}", 80) };
+    private static readonly OperationParameter Nic = new("nic", "Network interface") { Suggest = (c, ct) => NamesAsync(c, "networkInterfaces", ct), SuggestDependsOn = ["resourceGroup"], Naming = Rule("networkInterface", "{project}nic{env}{region}", 80) };
+    private static readonly OperationParameter PublicIp = new("publicIp", "Public IP") { Suggest = (c, ct) => NamesAsync(c, "publicIPAddresses", ct), SuggestDependsOn = ["resourceGroup"], Naming = Rule("publicIp", "{project}pip{env}{region}", 80) };
+    private static readonly OperationParameter Vm = new("vm", "Virtual machine") { Naming = Rule("virtualMachine", "{project}vm{env}{region}", 64) };
+    private static readonly OperationParameter Bastion = new("bastion", "Bastion") { Naming = Rule("bastion", "{project}bas{env}{region}", 80) };
+    private static readonly OperationParameter Gateway = new("gateway", "VPN gateway") { Suggest = (c, ct) => NamesAsync(c, "virtualNetworkGateways", ct), SuggestDependsOn = ["resourceGroup"], Naming = Rule("vpnGateway", "{project}vgw{env}{region}", 80) };
+    private static readonly OperationParameter LocalGateway = new("localGateway", "Local network gateway") { Naming = Rule("localNetworkGateway", "{project}lgw{env}{region}", 80) };
+    private static readonly OperationParameter Connection = new("connection", "Connection") { Naming = Rule("vpnConnection", "{project}cn{env}{region}", 80) };
 
     /// <inheritdoc />
     public string Id => "network";

@@ -71,6 +71,15 @@
             <p>@selected.Description</p>
 
             <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+                @if (selected.Parameters.Any(p => p.Naming is not null))
+                {
+                    <fieldset class="hz-naming">
+                        <legend>Names from</legend>
+                        <label>Project <input id="naming-project" autocomplete="off" value="@Value(NamingKeys.Project)" @onchange="e => SetAsync(NamingKeys.Project, e)" disabled="@busy" /></label>
+                        <label>Environment <input id="naming-environment" autocomplete="off" value="@Value(NamingKeys.Environment)" @onchange="e => SetAsync(NamingKeys.Environment, e)" disabled="@busy" /></label>
+                    </fieldset>
+                }
+
                 @foreach (var parameter in selected.Parameters)
                 {
                     var key = parameter.Key;
@@ -105,6 +114,19 @@
                             <small>@parameter.Help</small>
                         }
                     </label>
+                    @if (SuggestedName(parameter) is { } proposal)
+                    {
+                        <p class="hz-suggested">
+                            @if (proposal.Name is not null)
+                            {
+                                <button type="button" data-suggest="@key" @onclick="() => UseAsync(key, proposal.Name)" disabled="@busy">Use @proposal.Name</button>
+                            }
+                            else
+                            {
+                                <small>@proposal.Problem</small>
+                            }
+                        </p>
+                    }
                 }
 
                 <div class="hz-actions">

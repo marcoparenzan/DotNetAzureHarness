@@ -50,3 +50,23 @@ public sealed class HelloModule : IHarnessModule
 Parameters with the same key share their value across operations and modules, so use the same key only for the same thing.
 Another host (for example an IoT application) reuses `DotNetAzureHarness.UI`: render `HarnessShell` with its own `Title` and
 register `AzureConnector`, `ParameterStore`, `HarnessState` and its modules.
+
+## Resource names
+
+A form with names of resources shows **Names from** (project and environment). Under each empty name field the shell offers
+**Use {name}**; a value already there is never replaced, and any other name can be typed. The region comes from the region field
+of the operation.
+
+A module declares how a kind of resource is named, with the limits of its Azure type:
+
+```csharp
+new OperationParameter("keyVault", "Key Vault")
+{
+    Naming = new NameRule("keyVault", "{project}kv{env}{region}") { MaxLength = 24, StartsWithLetter = true, RegionKey = "location" },
+}
+```
+
+The application picks the convention once, by registering an `INamingConvention`; without one the shell uses `TemplateNaming()`.
+`TemplateNaming(file)` also reads a JSON file that replaces templates by kind, for example
+`{ "hubName": "iot-{project}-{env}-{region}" }`. Tokens: `{project}`, `{env}`, `{region}` (three letters); a project name too long
+for the type is cut.
