@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>DotNetAzureHarness.Rest</RootNamespace>
-    <Version>0.1.0-net11-preview.2</Version>
+    <Version>0.1.0-net11-preview.3</Version>
     <Description>General Azure Resource Manager operations over REST only: resource groups, resource providers, role assignments, virtual networks and subnets, public IPs, VPN, Bastion, network interfaces, virtual machines. Built on DotNetAzureHarness.RestCore, no SDK, no CLI.</Description>
     <PackageTags>azure;rest;arm;rbac;network;vm</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

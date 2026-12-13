@@ -147,6 +147,25 @@ public class ArmTests
         await Assert.ThrowsAsync<TimeoutException>(() => arm.PostAsync("/x", "1"));
     }
 
+    [Theory]
+    [InlineData("Failed", typeof(LongRunningOperationException))]
+    [InlineData("Running", typeof(TimeoutException))]
+    public async Task Lro_errors_do_not_show_the_subscription_id(string status, Type expected)
+    {
+        const string id = "00000000-0000-0000-0000-000000000001";
+        var time = new FakeTime(Make.T0);
+        var (client, h, _, _) = Make.Client(time: time);
+        h.Enqueue(HttpStatusCode.Accepted, "", ("Azure-AsyncOperation", "https://management.azure.com/op/4"), ("Retry-After", "600"));
+        for (var i = 0; i < 10; i++)
+            h.Enqueue(HttpStatusCode.OK, $$$"""{"status":"{{{status}}}","error":{"code":"Conflict","message":"in use by /subscriptions/{{{id}}}/x"}}""", ("Retry-After", "600"));
+        var arm = new ArmClient(client, new StaticTokens(), lro: new LroOptions { Timeout = TimeSpan.FromMinutes(30) });
+
+        var ex = await Assert.ThrowsAsync(expected, () => arm.PostAsync($"/subscriptions/{id}/x", "1"));
+
+        Assert.DoesNotContain(id, ex.ToString());
+        Assert.Contains("<subscription-id>", ex.Message);
+    }
+
     [Fact]
     public async Task Lro_refuses_a_status_url_on_another_host()
     {

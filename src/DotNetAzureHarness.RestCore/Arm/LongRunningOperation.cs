@@ -123,8 +123,9 @@ public static class LongRunningOperation
     {
         if (status.Equals("Succeeded", StringComparison.OrdinalIgnoreCase))
             return;
-        throw new LongRunningOperationException(status, error?["code"]?.GetValue<string>(), error?["message"]?.GetValue<string>(),
-            Redactor.Default.Uri(original.Uri));
+        var message = error?["message"]?.GetValue<string>();
+        throw new LongRunningOperationException(status, error?["code"]?.GetValue<string>(),
+            message is null ? null : Redactor.ForRecording.Text(message), Redactor.ForRecording.Uri(original.Uri));
     }
 
     private static async Task<JsonNode?> GetAsync(RestClient client, RestRequest original, Uri uri, CancellationToken ct) =>
@@ -134,7 +135,7 @@ public static class LongRunningOperation
     {
         var now = client.Options.Time.GetUtcNow();
         if (now >= deadline)
-            throw new TimeoutException($"The operation on {Redactor.Default.Uri(uri)} did not finish within {options.Timeout}.");
+            throw new TimeoutException($"The operation on {Redactor.ForRecording.Uri(uri)} did not finish within {options.Timeout}.");
         var delay = RestClient.RetryAfter(last, now) ?? options.PollInterval;
         await client.Options.Delay(delay, ct).ConfigureAwait(false);
     }

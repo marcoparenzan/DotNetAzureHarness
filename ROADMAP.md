@@ -5,6 +5,7 @@
 - 2026-12-12: networks, VPN, Bastion and virtual machines, replacing the AzureIoTShipyard PowerShell procedures.
 - 2026-12-12: `Operations`, `UI`, `Modules.Network` and the `AzureHarness` desktop application.
 - 2026-12-12: IoT module and application in AzureIoTShipyard (`Shipyard.App`), on the packages of this repository.
+- 2026-12-13: `RestCore` `preview.2` and `Rest` `preview.3`: long-running-operation errors no longer show the subscription id.
 - Next for the application: k3s (commands through `wsl.exe`, cluster calls with the `KubernetesClient` library), Azure Arc and IoT Operations (`az` only for connect, init and create).
 - Then: retire the AzureIoTShipyard desktop application and its PowerShell procedures.
 - To try: k3s in a WSL container (WSLC) instead of a distribution.
