@@ -9,6 +9,6 @@
 - `Rest`: no network security groups, so a public IP cannot be opened from code yet. Basic and Standard Bastion were not run.
 - Application, tried on 2026-12-12 with the Azure CLI session: sign-in, suggestions, list resources, create and delete a virtual network and a subnet, refused overlap, confirmation.
 - Application, not tried: the virtual machine, public IP, Bastion and VPN operations from the UI, Cancel of an operation (cancel of the sign-in has a test), closing while an operation runs.
-- `Operations` is `0.1.0-net11-preview.3` in the local feed, `UI` is `preview.5`, `Modules.Network` `preview.3`, `Rest` `preview.4`, `RestCore` `preview.4`; a content change needs a new version.
+- `Operations` is `0.1.0-net11-preview.4` in the local feed, `UI` is `preview.6`, `Modules.Network` `preview.3`, `Rest` `preview.4`, `RestCore` `preview.4`; a content change needs a new version.
 - Naming: the default templates and type limits of the network kinds are not verified against Azure (no resource was created with a proposed name). Names that must be unique across Azure (storage account, Key Vault, hub) get no hash suffix.
 - The application is in English; the AzureIoTShipyard one is in Italian.

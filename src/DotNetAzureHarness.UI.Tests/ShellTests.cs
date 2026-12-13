@@ -219,6 +219,29 @@ public sealed class ShellTests : TestContext
     }
 
     [Fact]
+    public void ShowsTheGuidanceOfTheOperationWhenThereIsOne()
+    {
+        Services.AddSingleton<IOperationGuides>(new MarkdownGuides("""
+            # Title, ignored
+            ## network.group, network.vnet
+            **Expected:** the `group` exists.
+            - first note
+            """));
+        var shell = RenderComponent<HarnessShell>();
+
+        Open(shell, "network.group");
+        Assert.Contains("the group exists.", shell.Find(".hz-guide").TextContent);
+        Assert.Equal("first note", shell.Find(".hz-guide li").TextContent);
+
+        Open(shell, "network.subnet");
+        Assert.Empty(shell.FindAll(".hz-guide"));
+    }
+
+    [Fact]
+    public void AnOperationCannotHaveTwoGuides() =>
+        Assert.Throws<FormatException>(() => new MarkdownGuides("## a\n- x\n## a\n- y"));
+
+    [Fact]
     public void EveryOperationHasAUniqueIdAndAForm()
     {
         var operations = new NetworkModule().Operations;

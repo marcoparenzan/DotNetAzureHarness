@@ -34,6 +34,7 @@ public partial class HarnessShell : IRestObserver
     private string? claimsChallenge;
 
     private INamingConvention naming = null!;
+    private IOperationGuides? guides;
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
@@ -52,6 +53,7 @@ public partial class HarnessShell : IRestObserver
             method = saved;
         tenant = values.GetValueOrDefault(TenantKey, "");
         naming = Services.GetService(typeof(INamingConvention)) as INamingConvention ?? new TemplateNaming();
+        guides = Services.GetService(typeof(IOperationGuides)) as IOperationGuides;
     }
 
     private string Value(string key) => values.GetValueOrDefault(key, "");

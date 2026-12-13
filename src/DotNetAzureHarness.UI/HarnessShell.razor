@@ -69,6 +69,25 @@
         {
             <h2>@selected.Title</h2>
             <p>@selected.Description</p>
+            @if (guides?.For(selected.Id) is { } guide)
+            {
+                <details class="hz-guide" @key="selected.Id">
+                    <summary>Guidance</summary>
+                    @if (guide.Expected is not null)
+                    {
+                        <p><strong>Expected result:</strong> @guide.Expected</p>
+                    }
+                    @if (guide.Notes.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var note in guide.Notes)
+                            {
+                                <li>@note</li>
+                            }
+                        </ul>
+                    }
+                </details>
+            }
 
             <form @onsubmit="SubmitAsync" @onsubmit:preventDefault>
                 @if (selected.Parameters.Any(p => p.Naming is not null))

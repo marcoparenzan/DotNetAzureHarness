@@ -51,6 +51,12 @@ Parameters with the same key share their value across operations and modules, so
 Another host (for example an IoT application) reuses `DotNetAzureHarness.UI`: render `HarnessShell` with its own `Title` and
 register `AzureConnector`, `ParameterStore`, `HarnessState` and its modules.
 
+## Guidance
+
+An application can register an `IOperationGuides`: the shell shows **Guidance** (expected result and notes) under the description
+of an operation. `MarkdownGuides` reads them from Markdown (`## operation.id`, `**Expected:**`, a list), so they can be edited
+and read without the application.
+
 ## Resource names
 
 A form with names of resources shows **Names from** (project and environment). Under each empty name field the shell offers
